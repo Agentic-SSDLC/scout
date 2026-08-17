@@ -1,0 +1,6 @@
+[submodule "tools/mango"]
+	path = tools/mango
+	url = https://github.com/Agentic-SSDLC/mango.git
+[submodule "tools/plum"]
+	path = tools/plum
+	url = https://github.com/Agentic-SSDLC/plum.git

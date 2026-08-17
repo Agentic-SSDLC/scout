@@ -1,0 +1,12 @@
+{
+  "name": "scout",
+  "description": "AI-driven DAST pipeline for Red Hat software",
+  "version": "0.1.0",
+  "mcpServers": {
+    "scout": {
+      "command": "python3",
+      "args": ["-m", "scout.mcp_server"],
+      "cwd": "${CLAUDE_PLUGIN_ROOT}"
+    }
+  }
+}

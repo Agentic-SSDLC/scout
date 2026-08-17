@@ -1,0 +1,20 @@
+{
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "generic-scanner"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "VULN-001",
+          "message": {
+            "text": "A vulnerability was found"
+          }
+        }
+      ]
+    }
+  ]
+}

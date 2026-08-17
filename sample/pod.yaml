@@ -1,0 +1,111 @@
+###
+# Create the pull secret for the private quay.io registry:
+#   oc create secret docker-registry quay-pull-secret --docker-server=quay.io --docker-username=<username> --docker-password=<password>
+#
+# Create the configmap with the target repo URL, config, kubeconfig, and SAST result URLs:
+#   oc create configmap scout-config --from-literal=target-repo-url=https://gitlab.example.com/org/repo.git --from-literal=sast-result-urls="https://<beagle_results>/result.sarif#beagle--cluster-logging-operator.sarif https://<neon_results>/findings.sarif#neon--findings.sarif" --from-file=config.md=sample/config.md --from-file=admin.kubeconfig=sample/admin.kubeconfig
+#
+# Create the gcloud credentials secret from a local .gcloud/ directory:
+#   oc create secret generic gcloud-credentials --from-file=.gcloud/
+#
+# The .gcloud/ directory is created by running:
+#   CLOUDSDK_CONFIG=.gcloud gcloud auth application-default login
+###
+apiVersion: v1
+kind: Pod
+metadata:
+  name: scout
+  labels:
+    app: scout
+spec:
+  initContainers:
+    - name: clone-target-repo
+      image: scout:latest
+      imagePullPolicy: Always
+      command: ["git", "clone", "-v", "--depth=1", "$(TARGET_REPO_URL)", "/work/target-repo"]
+      #securityContext:
+      #  allowPrivilegeEscalation: false
+      #  runAsNonRoot: true
+      #  seccompProfile:
+      #    type: RuntimeDefault
+      #  capabilities:
+      #    drop: ["ALL"]
+      env:
+        - name: TARGET_REPO_URL
+          valueFrom:
+            configMapKeyRef:
+              name: scout-config
+              key: target-repo-url
+      volumeMounts:
+        - name: workspace
+          mountPath: /work
+    - name: fetch-sast-results
+      image: scout:latest
+      imagePullPolicy: Always
+      command:
+        - sh
+        - -c
+        - |
+          mkdir -p /work/testing/sast-results
+          for entry in $SAST_RESULT_URLS; do
+            url="${entry%%#*}"
+            filename="${entry##*#}"
+            curl -fSLk -o "/work/testing/sast-results/$filename" "$url"
+          done
+      env:
+        - name: SAST_RESULT_URLS
+          valueFrom:
+            configMapKeyRef:
+              name: scout-config
+              key: sast-result-urls
+      volumeMounts:
+        - name: workspace
+          mountPath: /work
+  containers:
+    - name: scout
+      image: scout:latest
+      imagePullPolicy: Always
+      command: ["sleep"]
+      args: ["infinity"]
+      #securityContext:
+      #  allowPrivilegeEscalation: false
+      #  runAsNonRoot: true
+      #  seccompProfile:
+      #    type: RuntimeDefault
+      #  capabilities:
+      #    drop: ["ALL"]
+      env:
+        - name: GOOGLE_APPLICATION_CREDENTIALS
+          value: /gcloud/application_default_credentials.json
+        - name: CLOUD_ML_REGION
+          value: global
+        - name: ANTHROPIC_VERTEX_PROJECT_ID
+          value: <your-gcp-project-id>
+        - name: CLAUDE_CODE_USE_VERTEX
+          value: "1"
+      volumeMounts:
+        - name: gcloud-credentials
+          mountPath: /gcloud/
+          readOnly: true
+        - name: workspace
+          mountPath: /work
+        - name: scout-config
+          mountPath: /work/config.md
+          subPath: config.md
+          readOnly: true
+        - name: scout-config
+          mountPath: /work/admin.kubeconfig
+          subPath: admin.kubeconfig
+          readOnly: true
+  volumes:
+    - name: workspace
+      emptyDir: {}
+    - name: scout-config
+      configMap:
+        name: scout-config
+    - name: gcloud-credentials
+      secret:
+        secretName: gcloud-credentials
+        defaultMode: 0666
+  imagePullSecrets:
+    - name: quay-pull-secret

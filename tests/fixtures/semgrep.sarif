@@ -1,0 +1,119 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "semgrep",
+          "semanticVersion": "1.50.0",
+          "rules": [
+            {
+              "id": "python.lang.security.audit.dangerous-system-call",
+              "shortDescription": {
+                "text": "Dangerous system call with user input"
+              },
+              "fullDescription": {
+                "text": "User input is passed to a system command without sanitization. This can lead to command injection."
+              },
+              "properties": {
+                "tags": ["CWE-78", "security", "owasp-a1"],
+                "security-severity": "9.0"
+              }
+            },
+            {
+              "id": "python.lang.security.audit.eval-injection",
+              "shortDescription": {
+                "text": "Eval injection vulnerability"
+              },
+              "fullDescription": {
+                "text": "User-controlled data flows into eval(). An attacker could execute arbitrary code."
+              },
+              "properties": {
+                "tags": ["CWE-95", "security"],
+                "security-severity": "8.5"
+              }
+            },
+            {
+              "id": "python.lang.best-practice.open-never-closed",
+              "shortDescription": {
+                "text": "File opened but never closed"
+              },
+              "properties": {
+                "tags": ["best-practice"]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "python.lang.security.audit.dangerous-system-call",
+          "level": "error",
+          "message": {
+            "text": "os.system() called with user-controlled input from request.args"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/views.py"
+                },
+                "region": {
+                  "startLine": 42,
+                  "startColumn": 5,
+                  "endLine": 42,
+                  "endColumn": 55
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "9.0"
+          }
+        },
+        {
+          "ruleId": "python.lang.security.audit.eval-injection",
+          "level": "error",
+          "message": {
+            "text": "eval() called with user input from POST body"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/api.py"
+                },
+                "region": {
+                  "startLine": 87
+                }
+              }
+            }
+          ],
+          "properties": {
+            "security-severity": "8.5"
+          }
+        },
+        {
+          "ruleId": "python.lang.best-practice.open-never-closed",
+          "level": "warning",
+          "message": {
+            "text": "File handle opened on line 15 is never closed"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/utils.py"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

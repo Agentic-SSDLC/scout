@@ -1,0 +1,85 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "CodeQL",
+          "semanticVersion": "2.15.0",
+          "rules": [
+            {
+              "id": "go/sql-injection",
+              "shortDescription": {
+                "text": "Database query built from user-controlled sources"
+              },
+              "fullDescription": {
+                "text": "If a database query is built from user-controlled sources, a malicious user may be able to run arbitrary database commands."
+              },
+              "properties": {
+                "tags": ["security", "external/cwe/cwe-089"],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "go/path-injection",
+              "shortDescription": {
+                "text": "Uncontrolled data used in path expression"
+              },
+              "fullDescription": {
+                "text": "Accessing paths controlled by users can allow an attacker to access unexpected resources."
+              },
+              "properties": {
+                "tags": ["security", "external/cwe/cwe-022"],
+                "security-severity": "7.5"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "go/sql-injection",
+          "level": "error",
+          "message": {
+            "text": "This query depends on a user-provided value from Handler.ServeHTTP"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pkg/db/queries.go"
+                },
+                "region": {
+                  "startLine": 134,
+                  "startColumn": 12,
+                  "endLine": 134,
+                  "endColumn": 68
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "go/path-injection",
+          "level": "warning",
+          "message": {
+            "text": "This path depends on a user-provided value from http.Request.URL"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pkg/handler/files.go"
+                },
+                "region": {
+                  "startLine": 56
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
